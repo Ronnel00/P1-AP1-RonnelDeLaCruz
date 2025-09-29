@@ -1,10 +1,14 @@
-﻿using System.Collections.Generic;
+﻿using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
 
-namespace P1_AP1_RonnelDeLaCruz.Components.DAL;
-
-public class Contexto
+namespace P1_AP1_RonnelDeLaCruz.Components.DAL
 {
-    public Contexto(DbContextOptions<Contexto> options) : base(options) { }
+    public class Contexto : DbContext
+    {
+        public Contexto(DbContextOptions<Contexto> options) : base(options)
+        {
+        }
 
-    public DbSet<Registros> Registro { get; set; }
+        public DbSet<Registros> Registro { get; set; }
+    }
 }

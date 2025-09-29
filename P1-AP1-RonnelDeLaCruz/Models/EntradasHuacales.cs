@@ -2,11 +2,11 @@
 
 namespace P1_AP1_RonnelDeLaCruz.Models;
 
-public class Registro
+public class EntradasHuacales
 {
     [Key]
     public int RegistroId { get; set; }
 
     [Required(ErrorMessage = "El campo Registro es obligatorio.")]
-    public string Registro { get; set; } = null;
+    public string Registros { get; set; } = null;
 }

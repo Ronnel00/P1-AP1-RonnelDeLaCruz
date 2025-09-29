@@ -1,11 +1,16 @@
+using Microsoft.EntityFrameworkCore;
 using P1_AP1_RonnelDeLaCruz.Components;
+using P1_AP1_RonnelDeLaCruz.Components.DAL;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+var ConStr = builder.Configuration.GetConnectionString("SqliteConStr");
 
+builder.Services.AddDbContextFactory<Contexto>(o => o.UseSqlite(ConStr));
+builder.Services.AddScoped<RegistroService>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
