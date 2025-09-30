@@ -1,0 +1,119 @@
+﻿@page "/EntradasHuacales/Index"
+@rendermode InteractiveServer
+
+@inject EntradasHuacalesService service
+@using RegistroHuacales.Models
+
+<PageTitle>Entradas de Huacales</PageTitle>
+
+<div class="container mt-3">
+    <div class="card shadow-lg">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Entradas de Huacales</h5>
+            <a href="/EntradasHuacales/Create" class="btn btn-success">
+                <i class="bi bi-plus-square"></i> Crear
+            </a>
+        </div>
+
+        <div class="card-body">
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label class="form-label"><strong>Filtrar por cliente:</strong></label>
+                    <input class="form-control" @bind="filtroCliente" placeholder="Nombre cliente" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label"><strong>Filtrar por fecha:</strong></label>
+                    <input type="date" class="form-control" @bind="filtroFecha" />
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button class="btn btn-primary me-2" @onclick="Filtrar">
+                        <i class="bi bi-search"></i> Buscar
+                    </button>
+                    <button class="btn btn-secondary" @onclick="Reset">
+                        <i class="bi bi-arrow-clockwise"></i> Reset
+                    </button>
+                </div>
+            </div>
+
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Id</th>
+                        <th>Fecha</th>
+                        <th>Cliente</th>
+                        <th>Cantidad</th>
+                        <th>Precio</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var entrada in entradasFiltradas)
+                    {
+                        <tr>
+                            <td>@entrada.IdEntrada</td>
+                            <td>@entrada.Fecha.ToShortDateString()</td>
+                            <td>@entrada.NombreCliente</td>
+                            <td>@entrada.Cantidad</td>
+                            <td>@entrada.Precio</td>
+                            <td>
+                                <a class="btn btn-outline-primary btn-sm me-1" href="/EntradasHuacales/Edit/@entrada.IdEntrada">
+                                    <i class="bi bi-pencil-square"></i> Editar
+                                </a>
+                                <button class="btn btn-danger btn-sm" @onclick="() => Eliminar(entrada.IdEntrada)">
+                                    <i class="bi bi-trash"></i> Eliminar
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card-footer d-flex justify-content-between">
+            <span><strong>Total registros:</strong> @entradasFiltradas.Count()</span>
+            <span><strong>Total general:</strong> @entradasFiltradas.Sum(e => e.Precio)</span>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<EntradasHuacales> entradas = new();
+    private List<EntradasHuacales> entradasFiltradas = new();
+    private string filtroCliente;
+    private DateTime? filtroFecha;
+
+    protected override async Task OnInitializedAsync()
+    {
+        entradas = await service.GetEntradas();
+        entradasFiltradas = entradas;
+    }
+
+    private void Filtrar()
+    {
+        entradasFiltradas = entradas;
+
+        if (!string.IsNullOrWhiteSpace(filtroCliente))
+            entradasFiltradas = entradasFiltradas
+                .Where(e => e.NombreCliente.Contains(filtroCliente, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+        if (filtroFecha.HasValue)
+            entradasFiltradas = entradasFiltradas
+                .Where(e => e.Fecha.Date == filtroFecha.Value.Date)
+                .ToList();
+    }
+
+    private void Reset()
+    {
+        filtroCliente = string.Empty;
+        filtroFecha = null;
+        entradasFiltradas = entradas;
+    }
+
+    private async Task Eliminar(int id)
+    {
+        await service.DeleteEntrada(id);
+        entradas = await service.GetEntradas();
+        entradasFiltradas = entradas;
+    }
+}
