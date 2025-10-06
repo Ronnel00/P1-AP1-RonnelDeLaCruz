@@ -4,7 +4,6 @@
 @inject EntradasHuacalesService service
 @inject NavigationManager navigationManager
 @using RegistroHuacales.Models
-@using System.ComponentModel.DataAnnotations
 
 <PageTitle>Crear Entrada</PageTitle>
 
@@ -33,14 +32,21 @@
 
                 <div class="mb-3">
                     <label class="form-label"><strong>Cantidad:</strong></label>
-                    <InputNumber class="form-control" @bind-Value="entrada.Cantidad" />
+                    <InputNumber class="form-control" @bind-Value="entrada.Cantidad"
+                                 @oninput="CalcularImporte" />
                     <ValidationMessage For="@(() => entrada.Cantidad)" />
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label"><strong>Precio:</strong></label>
-                    <InputNumber class="form-control" @bind-Value="entrada.Precio" />
+                    <InputNumber class="form-control" @bind-Value="entrada.Precio"
+                                 @oninput="CalcularImporte" />
                     <ValidationMessage For="@(() => entrada.Precio)" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label"><strong>Importe:</strong></label>
+                    <input class="form-control" value="@importe.ToString("0.00")" disabled />
                 </div>
             </div>
 
@@ -58,9 +64,18 @@
 
 @code {
     private EntradasHuacales entrada = new EntradasHuacales { Fecha = DateTime.Today };
+    private decimal importe;
+
+    private void CalcularImporte(ChangeEventArgs e)
+    {
+        importe = entrada.Cantidad * entrada.Precio;
+    }
 
     private async Task Guardar()
     {
+        if (entrada.Cantidad < 0 || entrada.Precio < 0)
+            return;
+
         await service.AddEntrada(entrada);
         navigationManager.NavigateTo("/EntradasHuacales/Index");
     }
@@ -70,4 +85,3 @@
         navigationManager.NavigateTo("/EntradasHuacales/Index");
     }
 }
-
