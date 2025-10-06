@@ -30,6 +30,8 @@ namespace P1_AP1_RonnelDeLaCruz.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("NombreCliente")
+                        .IsRequired()
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.Property<decimal>("Precio")
