@@ -13,7 +13,7 @@
 }
 else
 {
-    <EditForm Model="entrada" OnValidSubmit="Actualizar">
+    <EditForm Model="entrada" OnValidSubmit="Actualizar" FormName="EditEntrada">
         <DataAnnotationsValidator />
         <ValidationSummary />
 
@@ -27,35 +27,32 @@ else
                     <div class="mb-3">
                         <label class="form-label"><strong>Fecha:</strong></label>
                         <InputDate class="form-control" @bind-Value="entrada.Fecha" />
-                        <ValidationMessage For="@(() => entrada.Fecha)" />
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label"><strong>Cliente:</strong></label>
                         <InputText class="form-control" @bind-Value="entrada.NombreCliente" />
-                        <ValidationMessage For="@(() => entrada.NombreCliente)" />
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label"><strong>Cantidad:</strong></label>
-                        <InputNumber class="form-control" @bind-Value="entrada.Cantidad" />
-                        <ValidationMessage For="@(() => entrada.Cantidad)" />
+                        <InputNumber TValue="int?" class="form-control" @bind-Value="Cantidad" @bind-Value:event="oninput" />
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label"><strong>Precio:</strong></label>
-                        <InputNumber class="form-control" @bind-Value="entrada.Precio" />
-                        <ValidationMessage For="@(() => entrada.Precio)" />
+                        <InputNumber TValue="decimal?" class="form-control" @bind-Value="Precio" @bind-Value:event="oninput" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Importe:</strong></label>
+                        <input class="form-control" value="@importe.ToString("C")" disabled />
                     </div>
                 </div>
 
                 <div class="card-footer text-center mt-2">
-                    <a class="btn btn-secondary me-2" @onclick="Cancelar">
-                        <i class="bi bi-arrow-left"></i> Cancelar
-                    </a>
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-save"></i> Actualizar
-                    </button>
+                    <button type="button" class="btn btn-secondary me-2" @onclick="Cancelar">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Modificar</button>
                 </div>
             </div>
         </div>
@@ -65,20 +62,67 @@ else
 @code {
     [Parameter] public int id { get; set; }
     private EntradasHuacales entrada;
+    private decimal importe;
+
+    private int? _cantidad;
+    private decimal? _precio;
+
+    private int? Cantidad
+    {
+        get => _cantidad;
+        set
+        {
+            _cantidad = value;
+            RecalcularImporte();
+        }
+    }
+
+    private decimal? Precio
+    {
+        get => _precio;
+        set
+        {
+            _precio = value;
+            RecalcularImporte();
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
         entrada = await service.GetEntrada(id);
+        if (entrada != null)
+        {
+            _cantidad = entrada.Cantidad;
+            _precio = entrada.Precio;
+            RecalcularImporte();
+        }
+    }
+
+    private void RecalcularImporte()
+    {
+        var c = Cantidad ?? 0;
+        var p = Precio ?? 0m;
+        importe = c * p;
+
+        if (entrada != null)
+        {
+            var prop = entrada.GetType().GetProperty("Importe");
+            if (prop != null && prop.CanWrite)
+            {
+                object value = Convert.ChangeType(importe, prop.PropertyType);
+                prop.SetValue(entrada, value);
+            }
+        }
     }
 
     private async Task Actualizar()
     {
+        if (entrada == null) return;
+        entrada.Cantidad = Cantidad ?? 0;
+        entrada.Precio = Precio ?? 0m;
         await service.UpdateEntrada(entrada);
         navigationManager.NavigateTo("/EntradasHuacales/Index");
     }
 
-    private void Cancelar()
-    {
-        navigationManager.NavigateTo("/EntradasHuacales/Index");
-    }
+    private void Cancelar() => navigationManager.NavigateTo("/EntradasHuacales/Index");
 }
