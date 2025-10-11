@@ -58,3 +58,98 @@ h1:focus {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+<style >
+.formulario-container {
+    max-width: 750px;
+    background: #fff;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    margin: 30px auto;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+    .form-group label {
+        width: 100%;
+        font-weight: 600;
+        display: block;
+        margin-bottom: 5px;
+        color: #495057;
+    }
+
+.form-control:disabled {
+    background-color: #e9ecef;
+}
+
+.fieldset-detalles {
+    border: 2px solid #adb5bd;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+    .fieldset-detalles legend {
+        font-weight: bold;
+        padding: 0 10px;
+        width: auto;
+        margin-left: -5px;
+        border-bottom: none;
+        color: #007bff;
+    }
+
+.validation-message {
+    color: #dc3545;
+    font-size: 0.875em;
+    margin-top: 0.25rem;
+}
+
+</style >
+
+<style >
+.formulario-container {
+    max-width: 750px;
+    background: #fff;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+    .form-group label {
+        width: 100%;
+        font-weight: 600;
+        display: block;
+        margin-bottom: 5px;
+        color: #495057;
+    }
+
+.form-control:disabled {
+    background-color: #e9ecef;
+}
+
+
+.fieldset-detalles {
+    border: 2px solid #adb5bd;
+    padding: 20px;
+    border-radius: 8px;
+    .fieldset-detalles legend font-weight: bold;
+    padding: 0 10px;
+    width: auto;
+    margin-left: -5px;
+    border-bottom: none;
+    color: #007bff;
+}
+
+.validation-message {
+    color: #dc3545;
+    font-size: 0.875em;
+    margin-top: 0.25rem;
+}
+
+</style >

@@ -1,15 +1,21 @@
 ﻿@page "/EntradasHuacales/Edit/{id:int}"
 @rendermode InteractiveServer
 
-@inject EntradasHuacalesService service
+@inject P1_AP1_RonnelDeLaCruz.Services.EntradasService entradasService
+@inject P1_AP1_RonnelDeLaCruz.Services.TiposService tiposService
 @inject NavigationManager navigationManager
+
+@using P1_AP1_RonnelDeLaCruz.Models
 @using RegistroHuacales.Models
 
 <PageTitle>Editar Entrada</PageTitle>
 
 @if (entrada == null)
 {
-    <p>Cargando...</p>
+    <div class="text-center mt-5">
+        <div class="spinner-border text-primary"></div>
+        <p class="mt-2">Cargando entrada...</p>
+    </div>
 }
 else
 {
@@ -17,46 +23,121 @@ else
         <DataAnnotationsValidator />
         <ValidationSummary />
 
-        <div class="container mt-3">
-            <div class="card shadow-lg">
-                <div class="card-header text-center">
-                    <h5 class="card-title">Editar Entrada</h5>
+        <div class="container formulario-container">
+            <h3 class="mb-4 text-center">Editar Entrada</h3>
+
+            <div class="card p-4 mb-4">
+                <div class="row">
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Fecha:</label>
+                            <InputDate class="form-control" @bind-Value="entrada.Fecha" />
+                        </div>
+
+                        <div class="form-group">
+                            <label>Cantidad Total:</label>
+                            <InputNumber class="form-control" @bind-Value="entrada.Cantidad" disabled />
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Nombre del Cliente:</label>
+                            <InputText class="form-control" @bind-Value="entrada.NombreCliente" />
+                        </div>
+
+                        <div class="form-group">
+                            <label>Precio Total:</label>
+                            <InputNumber class="form-control" @bind-Value="entrada.Precio" disabled />
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <hr />
+            <h5 class="text-center mt-4">Detalles de Huacales</h5>
+
+            <div class="border p-3 rounded">
+                <div class="row mb-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label"><strong>Tipo de Huacal</strong></label>
+                        <select class="form-select" @bind="nuevoDetalle.TipoId">
+                            <option value="0">Seleccione un tipo...</option>
+                            @if (tipos != null)
+                            {
+                                @foreach (var tipo in tipos)
+                                {
+                                    <option value="@tipo.TipoId">@tipo.Descripcion</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label"><strong>Cantidad</strong></label>
+                        <InputNumber class="form-control" @bind-Value="nuevoDetalle.Cantidad" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label"><strong>Costo</strong></label>
+                        <InputNumber class="form-control" @bind-Value="nuevoDetalle.Costo" />
+                    </div>
+
+                    <div class="col-md-2 text-end">
+                        <button type="button" class="btn btn-success mt-4 bi bi-plus-lg" @onclick="AgregarDetalleManual">
+                            Agregar
+                        </button>
+                    </div>
                 </div>
 
-                <div class="card-body">
-                    <div class="mb-3">
-                        <label class="form-label"><strong>Fecha:</strong></label>
-                        <InputDate class="form-control" @bind-Value="entrada.Fecha" />
-                        <ValidationMessage For="@(() => entrada.Fecha)" />
-                    </div>
+                <table class="table table-bordered table-striped mt-3">
+                    <thead class="table-light text-center">
+                        <tr>
+                            <th>Tipo de Huacal</th>
+                            <th>Cantidad</th>
+                            <th>Precio</th>
+                            <th>Subtotal</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (detalles.Count == 0)
+                        {
+                            <tr class="text-center">
+                                <td colspan="5">No hay detalles agregados</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var det in detalles)
+                            {
+                                <tr>
+                                    <td>@det.TipoHuacal.Descripcion</td>
+                                    <td class="text-center">@det.Cantidad</td>
+                                    <td class="text-end">@det.Costo.ToString("C")</td>
+                                    <td class="text-end">@((det.Cantidad * det.Costo).ToString("C"))</td>
+                                    <td class="text-center">
+                                        <button class="btn btn-danger btn-sm bi bi-trash" @onclick="() => EliminarDetalle(det)">
+                                            Eliminar
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
 
-                    <div class="mb-3">
-                        <label class="form-label"><strong>Cliente:</strong></label>
-                        <InputText class="form-control" @bind-Value="entrada.NombreCliente" />
-                        <ValidationMessage For="@(() => entrada.NombreCliente)" />
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label"><strong>Cantidad:</strong></label>
-                        <InputNumber class="form-control" @bind-Value="entrada.Cantidad" />
-                        <ValidationMessage For="@(() => entrada.Cantidad)" />
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label"><strong>Precio:</strong></label>
-                        <InputNumber class="form-control" @bind-Value="entrada.Precio" />
-                        <ValidationMessage For="@(() => entrada.Precio)" />
-                    </div>
+                <div class="text-end mt-2">
+                    <label class="fw-bold">Total: </label>
+                    <span>@entrada.Precio.ToString("C")</span>
                 </div>
+            </div>
 
-                <div class="card-footer text-center mt-2">
-                    <a class="btn btn-secondary me-2" @onclick="Cancelar">
-                        <i class="bi bi-arrow-left"></i> Cancelar
-                    </a>
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-save"></i> Actualizar
-                    </button>
-                </div>
+            <div class="text-center mt-4">
+                <button type="submit" class="btn btn-primary me-2">Guardar Cambios</button>
+                <button type="button" class="btn btn-secondary" @onclick="Cancelar">Cancelar</button>
             </div>
         </div>
     </EditForm>
@@ -64,16 +145,82 @@ else
 
 @code {
     [Parameter] public int id { get; set; }
-    private EntradasHuacales entrada;
+    private EntradasHuacales? entrada;
+    private List<EntradasHuacalesDetalles> detalles = new();
+    private List<TiposHuacales> tipos = new();
+    private EntradasHuacalesDetalles nuevoDetalle = new();
 
     protected override async Task OnInitializedAsync()
     {
-        entrada = await service.GetEntrada(id);
+        tipos = await tiposService.GetTiposAsync();
+        entrada = await entradasService.GetEntradaAsync(id);
+
+        if (entrada == null)
+        {
+            navigationManager.NavigateTo("/EntradasHuacales/Index");
+            return;
+        }
+
+        if (entrada.EntradasHuacalesDetalles is ICollection<EntradasHuacalesDetalles> lista)
+            detalles = lista.ToList();
+
+        foreach (var d in detalles)
+        {
+            d.TipoHuacal = tipos.FirstOrDefault(t => t.TipoId == d.TipoId)!;
+        }
+
+        ActualizarTotales();
+    }
+
+    private void AgregarDetalleManual()
+    {
+        var tipoSeleccionado = tipos.FirstOrDefault(t => t.TipoId == nuevoDetalle.TipoId);
+        if (tipoSeleccionado == null || nuevoDetalle.Cantidad <= 0 || nuevoDetalle.Costo <= 0)
+            return;
+
+        if (detalles.Any(d => d.TipoId == tipoSeleccionado.TipoId))
+            return;
+
+        detalles.Add(new EntradasHuacalesDetalles
+            {
+                TipoId = tipoSeleccionado.TipoId,
+                TipoHuacal = tipoSeleccionado,
+                Cantidad = nuevoDetalle.Cantidad,
+                Costo = nuevoDetalle.Costo
+            });
+
+        nuevoDetalle = new();
+        ActualizarTotales();
+    }
+
+    private void EliminarDetalle(EntradasHuacalesDetalles detalle)
+    {
+        detalles.Remove(detalle);
+        ActualizarTotales();
+    }
+
+    private void ActualizarTotales()
+    {
+        if (entrada == null) return;
+        entrada.Cantidad = detalles.Sum(d => d.Cantidad);
+        entrada.Precio = detalles.Sum(d => d.Cantidad * d.Costo);
     }
 
     private async Task Actualizar()
     {
-        await service.UpdateEntrada(entrada);
+        if (entrada == null) return;
+
+        var detallesAEnviar = detalles.Select(d => new EntradasHuacalesDetalles
+            {
+                DetalleId = d.DetalleId,
+                IdEntrada = entrada.IdEntrada,
+                TipoId = d.TipoId,
+                Cantidad = d.Cantidad,
+                Costo = d.Costo,
+                TipoHuacal = null!
+            }).ToList();
+
+        await entradasService.UpdateEntradaAsync(entrada, detallesAEnviar);
         navigationManager.NavigateTo("/EntradasHuacales/Index");
     }
 

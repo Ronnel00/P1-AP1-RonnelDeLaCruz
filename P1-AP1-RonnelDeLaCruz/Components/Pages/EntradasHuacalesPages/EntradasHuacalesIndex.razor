@@ -6,81 +6,143 @@
 
 <PageTitle>Entradas de Huacales</PageTitle>
 
-<div class="container mt-3">
+<div class="container mt-4">
     <div class="card shadow-lg">
         <div class="card-header d-flex justify-content-between align-items-center">
-            <h5 class="mb-0">Entradas de Huacales</h5>
+            <h5 class="mb-0">Registro de Entradas Huacales</h5>
             <a href="/EntradasHuacales/Create" class="btn btn-success">
-                <i class="bi bi-plus-square"></i> Crear
+                <i class="bi bi-plus-circle"></i> Crear
             </a>
         </div>
 
         <div class="card-body">
             <div class="row mb-3">
-                <div class="col-md-4">
-                    <label class="form-label"><strong>Filtrar por cliente:</strong></label>
-                    <input class="form-control" @bind="filtroCliente" placeholder="Nombre cliente" />
+                <div class="col-md-3">
+                    <label class="form-label"><strong>Filtrar por:</strong></label>
+                    <select class="form-select" @bind="tipoFiltro">
+                        <option value="">Seleccione</option>
+                        <option value="cliente">Cliente</option>
+                        <option value="fecha">Fecha</option>
+                    </select>
                 </div>
-                <div class="col-md-4">
-                    <label class="form-label"><strong>Filtrar por fecha:</strong></label>
-                    <input type="date" class="form-control" @bind="filtroFecha" />
-                </div>
-                <div class="col-md-4 d-flex align-items-end">
-                    <button class="btn btn-primary me-2" @onclick="Filtrar">
+
+                @if (tipoFiltro == "cliente")
+                {
+                    <div class="col-md-4">
+                        <label class="form-label"><strong>Nombre del cliente:</strong></label>
+                        <input class="form-control" @bind="filtroCliente" placeholder="Ej. Ronnel Jose" />
+                    </div>
+                }
+                else if (tipoFiltro == "fecha")
+                {
+                    <div class="col-md-3">
+                        <label class="form-label"><strong>Desde:</strong></label>
+                        <input type="date" class="form-control" @bind="fechaDesde" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label"><strong>Hasta:</strong></label>
+                        <input type="date" class="form-control" @bind="fechaHasta" />
+                    </div>
+                }
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <button class="btn btn-primary w-100 me-2" @onclick="Filtrar">
                         <i class="bi bi-search"></i> Buscar
                     </button>
-                    <button class="btn btn-secondary" @onclick="Reset">
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button class="btn btn-secondary w-100" @onclick="Reset">
                         <i class="bi bi-arrow-clockwise"></i> Reset
                     </button>
                 </div>
             </div>
 
-            <table class="table table-striped table-hover">
-                <thead>
-                    <tr>
-                        <th>Id</th>
-                        <th>Fecha</th>
-                        <th>Cliente</th>
-                        <th>Cantidad</th>
-                        <th>Precio</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var entrada in entradasFiltradas)
-                    {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
                         <tr>
-                            <td>@entrada.IdEntrada</td>
-                            <td>@entrada.Fecha.ToShortDateString()</td>
-                            <td>@entrada.NombreCliente</td>
-                            <td>@entrada.Cantidad</td>
-                            <td>@entrada.Precio</td>
-                            <td>
-                                <a class="btn btn-outline-primary btn-sm me-1" href="/EntradasHuacales/Edit/@entrada.IdEntrada">
-                                    <i class="bi bi-pencil-square"></i> Editar
-                                </a>
-                                <button class="btn btn-danger btn-sm" @onclick="() => Eliminar(entrada.IdEntrada)">
-                                    <i class="bi bi-trash"></i> Eliminar
-                                </button>
-                            </td>
+                            <th>Id</th>
+                            <th>Fecha</th>
+                            <th>Cliente</th>
+                            <th>Cantidad</th>
+                            <th>Precio</th>
+                            <th>Importe</th>
+                            <th class="text-center">Opciones</th>
                         </tr>
-                    }
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        @if (entradasFiltradas?.Any() == true)
+                        {
+                            @foreach (var entrada in entradasFiltradas)
+                            {
+                                <tr>
+                                    <td>@entrada.IdEntrada</td>
+                                    <td>@entrada.Fecha.ToShortDateString()</td>
+                                    <td>@entrada.NombreCliente</td>
+                                    <td>@entrada.Cantidad</td>
+                                    <td>@entrada.Precio.ToString("C")</td>
+                                    <td>@(entrada.Cantidad * entrada.Precio)</td>
+                                    <td class="text-center">
+                                        <a class="btn btn-outline-primary btn-sm me-1" href="/EntradasHuacales/Edit/@entrada.IdEntrada">
+                                            <i class="bi bi-pencil-square"></i> 
+                                        </a>
+                                        <button class="btn btn-danger btn-sm" @onclick="() => ConfirmarEliminar(entrada.IdEntrada)">
+                                            <i class="bi bi-trash"></i> 
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center text-muted">No hay registros disponibles</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         </div>
 
         <div class="card-footer d-flex justify-content-between">
             <span><strong>Total registros:</strong> @entradasFiltradas.Count()</span>
-            <span><strong>Total general:</strong> @entradasFiltradas.Sum(e => e.Precio)</span>
+            <span><strong>Total cantidad:</strong> @entradasFiltradas.Sum(e => e.Cantidad)</span>
+            <span><strong>Total importe:</strong> @entradasFiltradas.Sum(e => e.Cantidad * e.Precio).ToString("C")</span>
         </div>
     </div>
 </div>
+@if (mostrarModalEliminar)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title"><i class="bi bi-exclamation-triangle"></i> Confirmar eliminación</h5>
+                    <button type="button" class="btn-close" @onclick="CerrarModalEliminar"></button>
+                </div>
+                <div class="modal-body">
+                    <p>¿Seguro que deseas eliminar esta entrada?</p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" @onclick="CerrarModalEliminar">Cancelar</button>
+                    <button class="btn btn-danger" @onclick="EliminarConfirmado">Eliminar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
 
 @code {
     private List<EntradasHuacales> entradas = new();
     private List<EntradasHuacales> entradasFiltradas = new();
-    private string filtroCliente;
-    private DateTime? filtroFecha;
+
+    private string tipoFiltro = "";
+    private string filtroCliente = "";
+    private DateTime? fechaDesde;
+    private DateTime? fechaHasta;
+
+    private bool mostrarModalEliminar = false;
+    private int idEliminar;
 
     protected override async Task OnInitializedAsync()
     {
@@ -92,28 +154,45 @@
     {
         entradasFiltradas = entradas;
 
-        if (!string.IsNullOrWhiteSpace(filtroCliente))
+        if (tipoFiltro == "cliente" && !string.IsNullOrWhiteSpace(filtroCliente))
+        {
             entradasFiltradas = entradasFiltradas
                 .Where(e => e.NombreCliente.Contains(filtroCliente, StringComparison.OrdinalIgnoreCase))
                 .ToList();
-
-        if (filtroFecha.HasValue)
+        }
+        else if (tipoFiltro == "fecha" && fechaDesde.HasValue && fechaHasta.HasValue)
+        {
             entradasFiltradas = entradasFiltradas
-                .Where(e => e.Fecha.Date == filtroFecha.Value.Date)
+                .Where(e => e.Fecha.Date >= fechaDesde.Value.Date && e.Fecha.Date <= fechaHasta.Value.Date)
                 .ToList();
+        }
     }
 
     private void Reset()
     {
-        filtroCliente = string.Empty;
-        filtroFecha = null;
+        tipoFiltro = "";
+        filtroCliente = "";
+        fechaDesde = null;
+        fechaHasta = null;
         entradasFiltradas = entradas;
     }
 
-    private async Task Eliminar(int id)
+    private void ConfirmarEliminar(int id)
     {
-        await service.DeleteEntrada(id);
+        idEliminar = id;
+        mostrarModalEliminar = true;
+    }
+
+    private void CerrarModalEliminar()
+    {
+        mostrarModalEliminar = false;
+    }
+
+    private async Task EliminarConfirmado()
+    {
+        await service.DeleteEntrada(idEliminar);
         entradas = await service.GetEntradas();
         entradasFiltradas = entradas;
+        mostrarModalEliminar = false;
     }
 }

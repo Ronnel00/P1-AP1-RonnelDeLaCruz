@@ -1,0 +1,83 @@
+﻿@using P1_AP1_RonnelDeLaCruz.Models
+
+<div class="container-fluid p-0 mb-3">
+    <div class="row g-3 align-items-end">
+
+        <div class="col-12 col-md-4">
+            <label class="form-label fw-bold">Tipo Huacal</label>
+            <InputSelect class="form-select" @bind-Value="TipoId">
+                <option disabled value="0">-- Seleccione un tipo --</option>
+                @foreach (var tipo in Tipos)
+                {
+                    <option value="@tipo.TipoId">@tipo.Descripcion (Existencia: @tipo.Existencia)</option>
+                }
+            </InputSelect>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <label class="form-label fw-bold">Cantidad</label>
+            <InputNumber class="form-control" @bind-Value="Cantidad" />
+        </div>
+
+        <div class="col-6 col-md-3">
+            <label class="form-label fw-bold">Costo</label>
+            <InputNumber class="form-control" min="0" step="0.01" @bind-Value="Costo" />
+        </div>
+
+        <div class="col-12 col-md-2 d-grid">
+            <button type="button" class="btn btn-success" @onclick="TriggerSelection">
+                <i class="bi bi-plus-circle"></i> Agregar
+            </button>
+        </div>
+    </div>
+</div>
+
+@if (ErrorMessage != null)
+{
+    <div class="alert alert-danger p-2 mt-2" role="alert">
+        <small>@ErrorMessage</small>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public List<TiposHuacales> Tipos { get; set; } = new();
+
+    [Parameter]
+    public EventCallback<(TiposHuacales Tipo, int Cantidad, decimal Costo)> OnHuacalSelected { get; set; }
+
+    private int TipoId { get; set; }
+    private int Cantidad { get; set; } = 1;
+    private decimal Costo { get; set; } = 0.00m;
+    private string? ErrorMessage { get; set; }
+
+    private async Task TriggerSelection()
+    {
+        ErrorMessage = null;
+
+        if (TipoId <= 0)
+        {
+            ErrorMessage = "Seleccione un tipo de huacal.";
+            return;
+        }
+
+        if (Cantidad < 1)
+        {
+            ErrorMessage = "La Cantidad debe ser mayor o igual a 1.";
+            return;
+        }
+
+        var tipoSeleccionado = Tipos.FirstOrDefault(t => t.TipoId == TipoId);
+        if (tipoSeleccionado == null)
+        {
+            ErrorMessage = "Tipo no encontrado.";
+            return;
+        }
+
+        await OnHuacalSelected.InvokeAsync((tipoSeleccionado, Cantidad, Costo));
+
+        TipoId = 0;
+        Cantidad = 1;
+        Costo = 0;
+    }
+}

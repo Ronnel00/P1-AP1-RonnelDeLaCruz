@@ -1,5 +1,7 @@
+using Blazored.Toast;
 using Microsoft.EntityFrameworkCore;
 using P1_AP1_RonnelDeLaCruz.Components;
+using P1_AP1_RonnelDeLaCruz.Services;
 using RegistroHuacales.DAL;
 using RegistroHuacales.Services;
 
@@ -12,6 +14,9 @@ var connectionString = builder.Configuration.GetConnectionString("SqliteConnecti
 
 builder.Services.AddDbContext<Contexto>(options =>options.UseSqlite(connectionString));
 builder.Services.AddScoped<EntradasHuacalesService>();
+builder.Services.AddScoped<EntradasService>();
+builder.Services.AddScoped<TiposService>();
+builder.Services.AddBlazoredToast();
 
 var app = builder.Build();
 
