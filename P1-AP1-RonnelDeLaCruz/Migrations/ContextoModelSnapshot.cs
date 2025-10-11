@@ -17,6 +17,71 @@ namespace P1_AP1_RonnelDeLaCruz.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "9.0.9");
 
+            modelBuilder.Entity("P1_AP1_RonnelDeLaCruz.Models.EntradasHuacalesDetalles", b =>
+                {
+                    b.Property<int>("DetalleId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Cantidad")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Costo")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("IdEntrada")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("TipoId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("DetalleId");
+
+                    b.HasIndex("IdEntrada");
+
+                    b.HasIndex("TipoId");
+
+                    b.ToTable("EntradasHuacalesDetalles");
+                });
+
+            modelBuilder.Entity("P1_AP1_RonnelDeLaCruz.Models.TiposHuacales", b =>
+                {
+                    b.Property<int>("TipoId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Existencia")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("TipoId");
+
+                    b.ToTable("TiposHuacales");
+
+                    b.HasData(
+                        new
+                        {
+                            TipoId = 1,
+                            Descripcion = "Huacales verdes",
+                            Existencia = 0
+                        },
+                        new
+                        {
+                            TipoId = 2,
+                            Descripcion = "Huacales azules",
+                            Existencia = 0
+                        },
+                        new
+                        {
+                            TipoId = 3,
+                            Descripcion = "Huacales Negros",
+                            Existencia = 0
+                        });
+                });
+
             modelBuilder.Entity("RegistroHuacales.Models.EntradasHuacales", b =>
                 {
                     b.Property<int>("IdEntrada")
@@ -40,6 +105,35 @@ namespace P1_AP1_RonnelDeLaCruz.Migrations
                     b.HasKey("IdEntrada");
 
                     b.ToTable("EntradasHuacales");
+                });
+
+            modelBuilder.Entity("P1_AP1_RonnelDeLaCruz.Models.EntradasHuacalesDetalles", b =>
+                {
+                    b.HasOne("RegistroHuacales.Models.EntradasHuacales", "EntradaHuacales")
+                        .WithMany("EntradasHuacalesDetalles")
+                        .HasForeignKey("IdEntrada")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("P1_AP1_RonnelDeLaCruz.Models.TiposHuacales", "TipoHuacal")
+                        .WithMany("EntradasHuacalesDetalles")
+                        .HasForeignKey("TipoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EntradaHuacales");
+
+                    b.Navigation("TipoHuacal");
+                });
+
+            modelBuilder.Entity("P1_AP1_RonnelDeLaCruz.Models.TiposHuacales", b =>
+                {
+                    b.Navigation("EntradasHuacalesDetalles");
+                });
+
+            modelBuilder.Entity("RegistroHuacales.Models.EntradasHuacales", b =>
+                {
+                    b.Navigation("EntradasHuacalesDetalles");
                 });
 #pragma warning restore 612, 618
         }
